@@ -1,4 +1,4 @@
-package java.com.stockapp.demo.integration;
+package com.stockapp.demo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

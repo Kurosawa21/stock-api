@@ -7,12 +7,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.dao.DataIntegrityViolationException;
+
+//import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -83,4 +86,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Requête invalide");
         return problem;
     }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication(AuthenticationException ex) {
+        // message volontairement générique : on ne dit pas si c'est le login ou le mot de passe qui est faux
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
+        problem.setTitle("Authentification échouée");
+        return problem;
+    }
+
+//    @ExceptionHandler(UsernameNotFoundException.class)
+//    public ProblemDetail handleInvalidRequest(UsernameNotFoundException ex) {
+//        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+//        problem.setTitle("Requête invalide");
+//        return problem;
+//    }
 }

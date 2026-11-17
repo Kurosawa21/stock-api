@@ -1,6 +1,6 @@
 package com.stockapp.demo.controllers;
 
-import com.stockapp.demo.config.SecurityConfig;
+import com.stockapp.demo.config.BasicSecurityConfig;
 import com.stockapp.demo.controller.ProduitController;
 import com.stockapp.demo.dto.response.ProduitResponse;
 import com.stockapp.demo.exception.DuplicateSkuException;
@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -43,9 +44,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 
 @WebMvcTest(ProduitController.class)
-@Import(SecurityConfig.class)
+@Import(BasicSecurityConfig.class)
 @WithMockUser(roles = "ADMIN")
 class ProduitControllerTest {
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     @Autowired
     private MockMvc mvc;

@@ -1,6 +1,11 @@
 # application-dev.yml
 app:
   name: Stock API (dev)
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-only-secret-change-me-32-bytes-minimum!}
+      issuer: https://stock-api.local
+      expiration: 30m
 logging:
   level:
     com.stockapp: DEBUG

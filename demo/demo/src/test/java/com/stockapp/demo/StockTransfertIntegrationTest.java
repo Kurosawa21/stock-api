@@ -1,4 +1,4 @@
-package java.com.stockapp.demo.integration;
+package com.stockapp.demo;
 
 import com.stockapp.demo.model.Categorie;
 import com.stockapp.demo.model.Entrepot;
@@ -23,6 +23,8 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.security.test.context.support.WithMockUser;
+
 
 @WithMockUser(roles = "ADMIN")
 class StockTransfertIntegrationTest extends IntegrationTestBase {

@@ -1,4 +1,4 @@
-package java.com.stockapp.demo.integration;
+package com.stockapp.demo;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
