@@ -1,3 +1,4 @@
+/*
 package com.stockapp.demo.security;
 
 import com.stockapp.demo.model.AppUser;
@@ -32,4 +33,4 @@ public class DevUserInitializer implements ApplicationRunner {
             repository.save(new AppUser(username, encoder.encode(motDePasse), role));
         }
     }
-}
+}*/

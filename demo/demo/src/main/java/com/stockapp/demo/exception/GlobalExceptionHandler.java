@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -101,4 +102,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 //        problem.setTitle("Requête invalide");
 //        return problem;
 //    }
+
+    @ExceptionHandler(AccessDeniedException.class) //used for @PreAuthorized Methode role access
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
+                "Vous n'avez pas les droits nécessaires pour cette action.");
+        problem.setTitle("Accès refusé");
+        return problem;
+    }
+
+    @ExceptionHandler(DuplicateUsernameException.class)
+    public ProblemDetail handleDuplicateUsername(DuplicateUsernameException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Conflit de nom d'utilisateur");
+        return problem;
+    }
 }

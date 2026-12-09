@@ -6,6 +6,11 @@ app:
       secret: ${JWT_SECRET:dev-only-secret-change-me-32-bytes-minimum!}
       issuer: https://stock-api.local
       expiration: 30m
+  bootstrap:
+    admin:
+      username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:admin123}   # valeur de développement, évidente
+
 logging:
   level:
     com.stockapp: DEBUG

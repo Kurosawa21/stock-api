@@ -14,6 +14,7 @@ import com.stockapp.demo.util.TriAutorise;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -42,6 +43,7 @@ import org.springdoc.core.annotations.ParameterObject;
 @Tag(name = "Categorie", description = "Gestion des categorie de stock")
 @RestController
 @RequestMapping("/api/categories")
+@PreAuthorize("hasAnyRole('ADMIN', 'GESTIONNAIRE')")
 public class CategorieController {
 
     //private final Map<Long, Categorie> categories = new ConcurrentHashMap<>();
@@ -174,6 +176,7 @@ public class CategorieController {
 
     //@ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> supprimer(@PathVariable Long id) {
         // This returns a JSON or XML with the users
         categorieService.deleteById(id);

@@ -1,6 +1,10 @@
 # application-dev.yml
 app:
   name: Stock API
+  bootstrap:
+    admin:
+      username: ${BOOTSTRAP_ADMIN_USERNAME:}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
 logging:
   level:
     com.stockapp: WARN

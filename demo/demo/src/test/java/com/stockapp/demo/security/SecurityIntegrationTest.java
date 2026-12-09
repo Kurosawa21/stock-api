@@ -3,6 +3,7 @@ package com.stockapp.demo.security;
 import com.jayway.jsonpath.JsonPath;
 import com.stockapp.demo.IntegrationTestBase;
 import com.stockapp.demo.config.JwtProperties;
+import com.stockapp.demo.model.Role;
 import com.stockapp.demo.security.JwtService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,12 +25,8 @@ import java.util.List;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class SecurityIntegrationTest extends IntegrationTestBase {
 
@@ -38,7 +35,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
 
     // ---------- outils ----------
 
-    private String login(String username, String motDePasse) throws Exception {
+    /*private String login(String username, String motDePasse) throws Exception {
         String corps = """
                 {"username": "%s", "password": "%s"}
                 """.formatted(username, motDePasse);
@@ -46,7 +43,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(json, "$.accessToken");
-    }
+    }*/
 
     private static String bearer(String jeton) {
         return "Bearer " + jeton;
@@ -61,6 +58,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
     @Test
     @DisplayName("login : bons identifiants, jeton de type Bearer valable 1800 secondes")
     void login_ok() throws Exception {
+
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"admin\", \"password\": \"admin123\"}"))
                 .andExpect(status().isOk())
@@ -96,7 +94,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
     @Test
     @DisplayName("jeton valide : 200")
     void jeton_valide() throws Exception {
-        mvc.perform(get("/api/produits").header("Authorization", bearer(login("admin", "admin123"))))
+        mvc.perform(get("/api/produits").header("Authorization", bearer(tokenPour(Role.ADMIN))))
                 .andExpect(status().isOk());
     }
 
@@ -124,6 +122,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
 
         mvc.perform(get("/api/produits").header("Authorization", bearer(expire)))
                 .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
                 .andExpect(header().string("WWW-Authenticate", containsString("invalid_token")));
     }
 
@@ -144,7 +143,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
     @DisplayName("DELETE par un gestionnaire : 403")
     void delete_gestionnaire() throws Exception {
         mvc.perform(delete("/api/produits/999999")
-                        .header("Authorization", bearer(login("gestionnaire", "gest123"))))
+                        .header("Authorization", bearer(tokenPour(Role.GESTIONNAIRE))))
                 .andExpect(status().isForbidden());
     }
 
@@ -152,7 +151,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
     @DisplayName("DELETE par un administrateur : autorisé, la requête atteint le service (404)")
     void delete_admin() throws Exception {
         mvc.perform(delete("/api/produits/999999")
-                        .header("Authorization", bearer(login("admin", "admin123"))))
+                        .header("Authorization", bearer(tokenPour(Role.ADMIN))))
                 .andExpect(status().isNotFound());
     }
 
@@ -161,7 +160,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
     @Test
     @DisplayName("/api/auth/me : renvoie l'identité et les rôles lus dans le jeton")
     void me() throws Exception {
-        mvc.perform(get("/api/auth/me").header("Authorization", bearer(login("gestionnaire", "gest123"))))
+        mvc.perform(get("/api/auth/me").header("Authorization", bearer(tokenPour(Role.GESTIONNAIRE))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("gestionnaire"))
                 .andExpect(jsonPath("$.roles[0]").value("GESTIONNAIRE"));
@@ -171,5 +170,45 @@ class SecurityIntegrationTest extends IntegrationTestBase {
     @DisplayName("documentation publique")
     void documentation_publique() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("sans jeton : le 401 est un ProblemDetail, pas un corps vide")
+    void sans_jeton_corps_problemdetail() throws Exception {
+        mvc.perform(get("/api/produits"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(header().string("WWW-Authenticate", startsWith("Bearer")));
+    }
+
+    @Test
+    @DisplayName("gestionnaire : suppression refusée en 403 ProblemDetail (et non 500)")
+    void gestionnaire_suppression_403() throws Exception {
+        mvc.perform(delete("/api/produits/999999")
+                        .header("Authorization", bearer(tokenPour(Role.GESTIONNAIRE))))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
+    @Test
+    @DisplayName("CORS : le pré-vol d'une origine autorisée est accepté sans jeton")
+    void cors_origine_autorisee() throws Exception {
+        mvc.perform(options("/api/produits")
+                        .header("Origin", "http://localhost:3000")
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("Access-Control-Request-Headers", "authorization"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
+    }
+
+    @Test
+    @DisplayName("CORS : une origine inconnue est refusée")
+    void cors_origine_refusee() throws Exception {
+        mvc.perform(options("/api/produits")
+                        .header("Origin", "http://site-inconnu.example")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden());
     }
 }

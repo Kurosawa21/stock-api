@@ -10,6 +10,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -18,6 +19,7 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/produits")
+@PreAuthorize("hasAnyRole('ADMIN', 'GESTIONNAIRE')")
 public class ProduitController {
 
     private static final Set<String> TRIS_AUTORISES = Set.of("id", "sku", "name", "price");
@@ -54,6 +56,7 @@ public class ProduitController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         produitService.supprimer(id);
         return ResponseEntity.noContent().build();
