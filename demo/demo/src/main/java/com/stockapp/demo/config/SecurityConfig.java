@@ -46,30 +46,31 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex            // NOUVEAU
                         .authenticationEntryPoint(problemEntryPoint)
-                        .accessDeniedHandler(problemAccessDenied))
+                        .accessDeniedHandler(problemAccessDenied));
                 // lit "Authorization: Bearer ...", valide le jeton avec le bean JwtDecoder
-                .oauth2ResourceServer(oauth -> oauth
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
-                        .authenticationEntryPoint(problemEntryPoint)            // NOUVEAU
-                        .accessDeniedHandler(problemAccessDenied));          // NOUVEAU;
+                // for jwt. not for SSO
+//                .oauth2ResourceServer(oauth -> oauth
+//                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+//                        .authenticationEntryPoint(problemEntryPoint)            // NOUVEAU
+//                        .accessDeniedHandler(problemAccessDenied));          // NOUVEAU;
         return http.build();
     }
 
     // Transforme le claim "roles": ["ADMIN"] en autorité ROLE_ADMIN (pour que hasRole("ADMIN") fonctionne)
-    @Bean
-    JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter autorites = new JwtGrantedAuthoritiesConverter();
-        autorites.setAuthoritiesClaimName("roles");
-        autorites.setAuthorityPrefix("ROLE_");
-        JwtAuthenticationConverter convertisseur = new JwtAuthenticationConverter();
-        convertisseur.setJwtGrantedAuthoritiesConverter(autorites);
-        return convertisseur;
-    }
+//    @Bean
+//    JwtAuthenticationConverter jwtAuthenticationConverter() {
+//        JwtGrantedAuthoritiesConverter autorites = new JwtGrantedAuthoritiesConverter();
+//        autorites.setAuthoritiesClaimName("roles");
+//        autorites.setAuthorityPrefix("ROLE_");
+//        JwtAuthenticationConverter convertisseur = new JwtAuthenticationConverter();
+//        convertisseur.setJwtGrantedAuthoritiesConverter(autorites);
+//        return convertisseur;
+//    }
 
-    @Bean
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+//    @Bean
+//    PasswordEncoder passwordEncoder() {
+//        return new BCryptPasswordEncoder();
+//    }
 
     // NOUVEAU (exercice 3) : CORS
     @Bean

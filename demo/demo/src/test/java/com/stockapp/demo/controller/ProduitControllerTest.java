@@ -1,6 +1,6 @@
 package com.stockapp.demo.controllers;
 
-import com.stockapp.demo.config.BasicSecurityConfig;
+import com.stockapp.demo.config.SecurityConfig;
 import com.stockapp.demo.controller.ProduitController;
 import com.stockapp.demo.dto.response.ProduitResponse;
 import com.stockapp.demo.exception.DuplicateSkuException;
@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -40,15 +41,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 
 @WebMvcTest(ProduitController.class)
-@Import(BasicSecurityConfig.class)
+@Import(SecurityConfig.class)
 @WithMockUser(roles = "ADMIN")
 class ProduitControllerTest {
 
-    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @Autowired

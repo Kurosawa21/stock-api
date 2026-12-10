@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.security.test.context.support.WithMockUser;
 
 
-@WithMockUser(roles = "ADMIN")
+//@WithMockUser(roles = "ADMIN")
 class StockTransfertIntegrationTest extends IntegrationTestBase {
 
     @Autowired private CategorieRepository categorieRepository;
@@ -93,7 +93,7 @@ class StockTransfertIntegrationTest extends IntegrationTestBase {
         stock(source, 50);
         stock(destination, 5);
 
-        mvc.perform(post("/api/stocks/transfert").contentType(MediaType.APPLICATION_JSON).content(transfert(10)))
+        mvc.perform(post("/api/stocks/transfert").with(jetonAvecRole("ADMIN")).contentType(MediaType.APPLICATION_JSON).content(transfert(10)))
                 .andExpect(status().isNoContent());
 
         assertThat(quantite(source)).isEqualTo(40);
@@ -106,7 +106,7 @@ class StockTransfertIntegrationTest extends IntegrationTestBase {
         stock(source, 5);
         stock(destination, 5);
 
-        mvc.perform(post("/api/stocks/transfert").contentType(MediaType.APPLICATION_JSON).content(transfert(10)))
+        mvc.perform(post("/api/stocks/transfert").with(jetonAvecRole("ADMIN")).contentType(MediaType.APPLICATION_JSON).content(transfert(10)))
                 .andExpect(status().isBadRequest());
 
         assertThat(quantite(source)).isEqualTo(5);
@@ -119,7 +119,7 @@ class StockTransfertIntegrationTest extends IntegrationTestBase {
         stock(source, 50);
         stock(destination, Integer.MAX_VALUE - 5);   // le crédit de 10 déborde : valeur négative, que le CHECK (quantity >= 0) refuse
 
-        int statut = mvc.perform(post("/api/stocks/transfert")
+        int statut = mvc.perform(post("/api/stocks/transfert").with(jetonAvecRole("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON).content(transfert(10)))
                 .andReturn().getResponse().getStatus();
 
