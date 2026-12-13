@@ -39,7 +39,7 @@ class SecurityIntegrationTest extends IntegrationTestBase {
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(header().string("WWW-Authenticate", containsString("resource_metadata")));
+                .andExpect(header().string("WWW-Authenticate", containsString("invalid_token")));//resource_metadata
     }
 
     @Test

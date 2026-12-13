@@ -1,5 +1,6 @@
 package com.stockapp.demo.config;
 
+import com.stockapp.demo.security.KeycloakRealmRoleConverter;
 import com.stockapp.demo.security.ProblemAccessDeniedHandler;
 import com.stockapp.demo.security.ProblemAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,26 +47,29 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex            // NOUVEAU
                         .authenticationEntryPoint(problemEntryPoint)
-                        .accessDeniedHandler(problemAccessDenied));
+                        .accessDeniedHandler(problemAccessDenied))
                 // lit "Authorization: Bearer ...", valide le jeton avec le bean JwtDecoder
-                // for jwt. not for SSO
-//                .oauth2ResourceServer(oauth -> oauth
-//                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
-//                        .authenticationEntryPoint(problemEntryPoint)            // NOUVEAU
-//                        .accessDeniedHandler(problemAccessDenied));          // NOUVEAU;
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(problemEntryPoint)            // NOUVEAU
+                        .accessDeniedHandler(problemAccessDenied));          // NOUVEAU;
         return http.build();
     }
 
     // Transforme le claim "roles": ["ADMIN"] en autorité ROLE_ADMIN (pour que hasRole("ADMIN") fonctionne)
-//    @Bean
-//    JwtAuthenticationConverter jwtAuthenticationConverter() {
+    @Bean
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
+        //for standard jwt
 //        JwtGrantedAuthoritiesConverter autorites = new JwtGrantedAuthoritiesConverter();
 //        autorites.setAuthoritiesClaimName("roles");
 //        autorites.setAuthorityPrefix("ROLE_");
-//        JwtAuthenticationConverter convertisseur = new JwtAuthenticationConverter();
+        JwtAuthenticationConverter convertisseur = new JwtAuthenticationConverter();
 //        convertisseur.setJwtGrantedAuthoritiesConverter(autorites);
-//        return convertisseur;
-//    }
+        //for Keycloak SSO jwt
+        convertisseur.setJwtGrantedAuthoritiesConverter(new KeycloakRealmRoleConverter());
+        return convertisseur;
+    }
+
 
 //    @Bean
 //    PasswordEncoder passwordEncoder() {

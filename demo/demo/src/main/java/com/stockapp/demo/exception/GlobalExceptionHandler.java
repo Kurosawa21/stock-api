@@ -111,10 +111,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(DuplicateUsernameException.class)
-    public ProblemDetail handleDuplicateUsername(DuplicateUsernameException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
-        problem.setTitle("Conflit de nom d'utilisateur");
-        return problem;
-    }
+//    @ExceptionHandler(DuplicateUsernameException.class)
+//    public ProblemDetail handleDuplicateUsername(DuplicateUsernameException ex) {
+//        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+//        problem.setTitle("Conflit de nom d'utilisateur");
+//        return problem;
+//    }
 }

@@ -36,6 +36,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 @WithMockUser(roles = "ADMIN")
 class StockControllerTest {
 
+    // Requis par le serveur de ressources JWT de SecurityConfig pour démarrer
     private JwtDecoder jwtDecoder;
 
     @Autowired

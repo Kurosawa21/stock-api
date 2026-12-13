@@ -1,7 +1,15 @@
 # application-dev.yml
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/stockapp}
+
 app:
   name: Stock API (dev)
-  security:
+#  security:
 #    jwt:
 #      secret: ${JWT_SECRET:dev-only-secret-change-me-32-bytes-minimum!}
 #      issuer: https://stock-api.local

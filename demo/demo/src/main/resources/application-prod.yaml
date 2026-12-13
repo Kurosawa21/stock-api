@@ -9,11 +9,16 @@ logging:
   level:
     com.stockapp: WARN
 
-#spring:
+spring:
 #  jpa:
 #    hibernate:
 #      ddl-auto: validate
 #    show-sql: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
 
 springdoc:
   swagger-ui:
