@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### never add secrets
+.env
+*.pem
+*.key
+*.p12

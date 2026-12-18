@@ -6,6 +6,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/stockapp}
+          audiences: stockapp-api
 
 app:
   name: Stock API (dev)
