@@ -5,16 +5,17 @@
 package com.stockapp.demo.service;
 
 import com.stockapp.demo.dto.request.CategorieRequest;
-import com.stockapp.demo.dto.response.CategorieDetailResponse;
-import com.stockapp.demo.dto.response.CategorieResponse;
-import com.stockapp.demo.dto.response.MappedCategorieDetailResponse;
-import com.stockapp.demo.dto.response.MappedCategorieResponse;
+import com.stockapp.demo.dto.request.ProduitRequest;
+import com.stockapp.demo.dto.response.*;
 import com.stockapp.demo.exception.DuplicateCategorieException;
+import com.stockapp.demo.exception.DuplicateSkuException;
+import com.stockapp.demo.exception.InvalidRequestException;
 import com.stockapp.demo.exception.ResourceNotFoundException;
 import com.stockapp.demo.model.*;
 import com.stockapp.demo.repository.*;
 import com.stockapp.demo.mapper.CategorieMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,12 +48,12 @@ public class CategorieServiceImpl implements CategorieService {
         this.mapper = mapper;
     }
     
-    @Override
-    @Transactional
-    public Categorie upsert(Categorie categorie) {
-        categorie = categorieRepository.save(categorie);
-        return categorie;
-    }
+//    @Override
+//    @Transactional
+//    public Categorie upsert(Categorie categorie) {
+//        categorie = categorieRepository.save(categorie);
+//        return categorie;
+//    }
 
     // Exemple d'écriture : @Transactional sur la méthode, retour d'un DTO
    /* @Override
@@ -70,17 +71,31 @@ public class CategorieServiceImpl implements CategorieService {
         return mapper.toResponse(categorieRepository.save(mapper.toEntity(request)));
     }
 
+    @Override
+    @Transactional
+    public MappedCategorieResponse modifier(Long id, CategorieRequest request) {
+        Categorie categorie = categorieRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Catégorie", id));
+
+        if (categorie.getName().equals(request.name())) {
+            throw new DuplicateCategorieException(request.name());
+        }
+        mapper.updateEntity(request, categorie);
+        return mapper.toResponse(categorie);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Page<MappedCategorieDetailResponse> listerAvecProduitsPageable(Pageable pageable) {
         return categorieRepository.findAll(pageable).map(mapper::toDetail);   // remplace versDetail()
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public Page<Categorie> getAllPageableCategorie(Pageable pageable) {//DEPRECATED: PROHIBITED X
-        return categorieRepository.findAll(pageable);
-    }
+
+//    @Transactional(readOnly = true)
+//    @Override
+//    public Page<Categorie> getAllPageableCategorie(Pageable pageable) {//DEPRECATED: PROHIBITED X
+//        return categorieRepository.findAll(pageable);
+//    }
 
 
     @Transactional(readOnly = true)
@@ -100,58 +115,78 @@ public class CategorieServiceImpl implements CategorieService {
 
     @Transactional(readOnly = true)
     @Override
-    public Categorie getById(Long id) {
-        return categorieRepository.findById(id)
+    public MappedCategorieResponse getById(Long id) {
+        Categorie categorie = categorieRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Catégorie", id));
+        return mapper.toResponse(categorie);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public Categorie getByName(String name) {
-        Optional<Categorie> findByName = categorieRepository.findByName(name);
-        if(findByName.isPresent())
-            return findByName.get();
-        return null;
+    public MappedCategorieResponse getByName(String name) {
+        Categorie categorie = categorieRepository.findByName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Catégorie", name));
+        return mapper.toResponse(categorie);
+//        Optional<Categorie> findByName = categorieRepository.findByName(name);
+//        if(findByName.isPresent())
+//            return findByName.get();
+//        return null;
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public List<Categorie> getAllCategorie() {
-        return categorieRepository.findAll();
-    }
-
-
-    @Transactional(readOnly = true)
-    @Override
-    public Page<CategorieResponse> getAllPageableSpecCategorie(Specification<Categorie> specification, Pageable pageable) {
-        return categorieRepository.findAll(specification, pageable).map(CategorieResponse::from);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<CategorieDetailResponse> listerAvecProduitsPagine(Pageable pageable) {
-        // 1) page de catégories seules, 2) versDetail() déclenche le chargement par lots des produits
-        return categorieRepository.findAll(pageable).map(CategorieDetailResponse::versDetail);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<CategorieDetailResponse> listerAvecProduitsNaif() {//A EVITER
-        // findAll() ne charge PAS les produits : chaque getProduits() lancera une requête
-        return categorieRepository.findAll().stream()
-                .map(CategorieDetailResponse::versDetail)
-                .toList();
-    }
+//    @Transactional(readOnly = true)
+//    @Override
+//    public List<Categorie> getAllCategorie() {
+//        return categorieRepository.findAll();
+//    }
 
 
     @Transactional(readOnly = true)
     @Override
-    public List<CategorieDetailResponse> listerAvecProduits() {//RECOMMANDE POUR LES JOINTURES
-        // une seule requête avec jointure
-        return categorieRepository.findAllWithProduits().stream()
-                .map(CategorieDetailResponse::versDetail)
-                .toList();
+    public Page<MappedCategorieResponse> getAllPageableSpecCategorie(Pageable pageable, String q, BigDecimal prix) {
+        if (prix != null && prix.intValue() > 1000) {
+            throw new InvalidRequestException("prix ne peut pas dépasser 1000");
+        }
+
+        // 2. Assemblage des briques : on part d'une condition toujours vraie
+        Specification<Categorie> spec = (root, query, cb) -> cb.conjunction();//PROHIBIED : to do in the service
+        /*if (categorieId != null) {
+            spec = spec.and(CategorieSpecifications.categorieId(categorieId));
+        }*/
+        if (q != null && !q.isBlank()) {
+            spec = spec.and(CategorieSpecifications.nomContient(q.trim()));
+        }
+        if (prix != null) {
+            spec = spec.and(CategorieSpecifications.prix(prix));
+        }
+
+        return categorieRepository.findAll(spec, pageable).map(mapper::toResponse);
     }
+
+//    @Override
+//    @Transactional(readOnly = true)
+//    public Page<CategorieDetailResponse> listerAvecProduitsPagine(Pageable pageable) {
+//        // 1) page de catégories seules, 2) versDetail() déclenche le chargement par lots des produits
+//        return categorieRepository.findAll(pageable).map(CategorieDetailResponse::versDetail);
+//    }
+
+//    @Transactional(readOnly = true)
+//    @Override
+//    public List<CategorieDetailResponse> listerAvecProduitsNaif() {//A EVITER
+//        // findAll() ne charge PAS les produits : chaque getProduits() lancera une requête
+//        return categorieRepository.findAll().stream()
+//                .map(CategorieDetailResponse::versDetail)
+//                .toList();
+//    }
+
+
+//    @Transactional(readOnly = true)
+//    @Override
+//    public List<CategorieDetailResponse> listerAvecProduits() {//RECOMMANDE POUR LES JOINTURES
+//        // une seule requête avec jointure
+//        return categorieRepository.findAllWithProduits().stream()
+//                .map(CategorieDetailResponse::versDetail)
+//                .toList();
+//    }
 
     /*@Override
     public String deleteById(Long id) {

@@ -6,4 +6,8 @@ public class ResourceNotFoundException extends RuntimeException {
 
         super(resource + " introuvable avec l'id " + id);
     }
+    public ResourceNotFoundException(String resource, String name) {
+
+        super(resource + " introuvable avec le nom " + name);
+    }
 }

@@ -8,6 +8,7 @@ import com.stockapp.demo.dto.response.MappedCategorieDetailResponse;
 import com.stockapp.demo.dto.response.MappedCategorieResponse;
 import com.stockapp.demo.model.Categorie;
 
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,28 +21,30 @@ import org.springframework.data.jpa.domain.Specification;
 public interface CategorieService {
 
     public MappedCategorieResponse creer(CategorieRequest request);
+    public MappedCategorieResponse modifier(Long id, CategorieRequest request);
 
-    public Categorie upsert(Categorie categorie);
+   // public Categorie upsert(Categorie categorie);
 
-    public Categorie getById(Long id);
+    public MappedCategorieResponse getById(Long id);
 
-    public Categorie getByName(String name);
+    public MappedCategorieResponse getByName(String name);
 
-    public List<Categorie> getAllCategorie();
+    //public List<Categorie> getAllCategorie();
 
     public void deleteById(Long id);
 
-    public Page<Categorie> getAllPageableCategorie(Pageable pageable);
+    //public Page<Categorie> getAllPageableCategorie(Pageable pageable);//deprecated
 
     public Page<MappedCategorieResponse> getAllPageableCategorieMapped(Pageable pageable);
 
-    public Page<CategorieResponse> getAllPageableSpecCategorie(Specification<Categorie> specificication, Pageable pageable);
+    public Page<MappedCategorieResponse> getAllPageableSpecCategorie(Pageable pageable,
+                                                                     String query, BigDecimal prix);
 
-    List<CategorieDetailResponse> listerAvecProduitsNaif();
+    //List<CategorieDetailResponse> listerAvecProduitsNaif();
 
-    List<CategorieDetailResponse> listerAvecProduits();
+    //List<CategorieDetailResponse> listerAvecProduits();
 
     Page<MappedCategorieDetailResponse> listerAvecProduitsPageable(Pageable pageable);
 
-    Page<CategorieDetailResponse> listerAvecProduitsPagine(Pageable pageable);
+    //Page<CategorieDetailResponse> listerAvecProduitsPagine(Pageable pageable);
 }

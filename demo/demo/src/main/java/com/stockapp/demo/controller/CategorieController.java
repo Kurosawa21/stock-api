@@ -67,69 +67,53 @@ public class CategorieController {
         return PageResponse.from(categorieService.listerAvecProduitsPageable(pageable));
     }
 
-    @GetMapping("/avec-produits")
-    public List<CategorieDetailResponse> listerAvecProduits(
-            @RequestParam(defaultValue = "false") boolean naif) {
-        return naif ? categorieService.listerAvecProduitsNaif()
-                : categorieService.listerAvecProduits();
-    }
+//    @GetMapping("/avec-produits")
+//    public List<CategorieDetailResponse> listerAvecProduits(
+//            @RequestParam(defaultValue = "false") boolean naif) {
+//        return naif ? categorieService.listerAvecProduitsNaif()
+//                : categorieService.listerAvecProduits();
+//    }
 
     @GetMapping("/all")
-    public PageResponse<CategorieResponse> lister( @RequestParam(required = false) String q,
+    public PageResponse<MappedCategorieResponse> lister( @RequestParam(required = false) String q,
                                                    @RequestParam(required = false) BigDecimal prix,
                                                    @PageableDefault(size = 2, sort = "name") Pageable pageable) {
         TriAutorise.verifier(pageable, TRIS_AUTORISES);
 
-        if (prix != null && prix.intValue() > 1000) {
-            throw new InvalidRequestException("prix ne peut pas dépasser 1000");
-        }
-
-        // 2. Assemblage des briques : on part d'une condition toujours vraie
-        Specification<Categorie> spec = (root, query, cb) -> cb.conjunction();//PROHIBIED : to do in the service
-        /*if (categorieId != null) {
-            spec = spec.and(CategorieSpecifications.categorieId(categorieId));
-        }*/
-        if (q != null && !q.isBlank()) {
-            spec = spec.and(CategorieSpecifications.nomContient(q.trim()));
-        }
-        if (prix != null) {
-            spec = spec.and(CategorieSpecifications.prix(prix));
-        }
-
-        Page<CategorieResponse> page = categorieService.getAllPageableSpecCategorie(spec, pageable);
+        Page<MappedCategorieResponse> page = categorieService.getAllPageableSpecCategorie(pageable, q, prix);
         //return PageResponse.from(page.map(CategorieResponse::from));
         return PageResponse.from(page);
     }
 
-    @GetMapping
-    public ResponseEntity<List<CategorieResponse>> lister() {
-        String appname = properties.name();
-        System.out.println("getting all categorie from Dev for "+appname);
-
-        List<CategorieResponse> allCategories = categorieService.getAllCategorie().stream()
-                .sorted(Comparator.comparing(Categorie::getId))
-                .map(CategorieResponse::from)
-                .toList();
-        return new ResponseEntity<>(
-                allCategories,
-                HttpStatus.OK
-        );
-    }
+//    @GetMapping
+//    public ResponseEntity<List<CategorieResponse>> lister() {
+//        String appname = properties.name();
+//        System.out.println("getting all categorie from Dev for "+appname);
+//
+//        List<CategorieResponse> allCategories = categorieService.getAllCategorie().stream()
+//                .sorted(Comparator.comparing(Categorie::getId))
+//                .map(CategorieResponse::from)
+//                .toList();
+//        return new ResponseEntity<>(
+//                allCategories,
+//                HttpStatus.OK
+//        );
+//    }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategorieResponse>  lire(@PathVariable Long id) {
+    public MappedCategorieResponse  lire(@PathVariable Long id) {
 
         System.out.println("getting categorie "+id);
         //PROHIBIED : to do in the service. NEVER use the entity in the controler.
         //ALWAYS use DTOs
-        Categorie categorie = categorieService.getById(id);
-
-        if (categorie == null) {
-            //return ResponseEntity.notFound().build();
-            throw new ResourceNotFoundException("Categorie", id);
-        }
-
-        return ResponseEntity.ok(CategorieResponse.from(categorie));
+        MappedCategorieResponse categorie = categorieService.getById(id);
+        return categorie;
+//        if (categorie == null) {
+//            //return ResponseEntity.notFound().build();
+//            throw new ResourceNotFoundException("Categorie", id);
+//        }
+//
+//        return ResponseEntity.ok(CategorieResponse.from(categorie));
     }
 
     @Operation(summary = "Créer une catégorie", description = "La catégorie doit être unique.")
@@ -162,16 +146,9 @@ public class CategorieController {
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<CategorieResponse> modifier(@PathVariable Long id, @Valid @RequestBody CategorieRequest request) {
-        System.out.println("getting categorie "+id);
-        Categorie categorie = categorieService.getById(id);
-        if (categorie == null) {
-            //return ResponseEntity.notFound().build();
-            throw new ResourceNotFoundException("Categorie", id);
-        }
-        categorie.setName(request.name());
-        categorie = categorieService.upsert(categorie);
-        return ResponseEntity.ok(CategorieResponse.from(categorie));
+    public MappedCategorieResponse modifier(@PathVariable Long id, @Valid @RequestBody CategorieRequest request) {
+       System.out.println("getting categorie "+id);
+       return categorieService.modifier(id, request);
     }
 
     //@ResponseStatus(HttpStatus.NO_CONTENT)

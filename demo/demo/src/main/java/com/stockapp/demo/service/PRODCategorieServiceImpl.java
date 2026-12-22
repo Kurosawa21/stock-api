@@ -12,6 +12,7 @@ import com.stockapp.demo.dto.response.MappedCategorieResponse;
 import com.stockapp.demo.model.*;
 import com.stockapp.demo.repository.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,86 +43,45 @@ public class PRODCategorieServiceImpl implements CategorieService {
     public PRODCategorieServiceImpl(CategorieRepository categorieRepository) {
         this.categorieRepository = categorieRepository;
     }
-    
-    @Override
-    public Categorie upsert(Categorie categorie) {
-        categorie = categorieRepository.save(categorie);
-        return categorie;
-    }
+
 
     @Override
-    public Categorie getById(Long id) {
-        Optional<Categorie> findById = categorieRepository.findById(id);
-        if(findById.isPresent())
-            return findById.get();
-        return null;
-    }
-
-    @Override
-    public Categorie getByName(String name) {
-        return categorieRepository.findByName(name).orElse(null);
-    }
-
-    @Override
-    public List<Categorie> getAllCategorie() {
-        System.out.println("getting categories from PROD");
-        return categorieRepository.findAll();
-    }
-
-    @Override
-    public Page<Categorie> getAllPageableCategorie(Pageable pageable) {
-        return null;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Page<CategorieResponse> getAllPageableSpecCategorie(Specification specification, Pageable pageable) {
-        return null;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<CategorieDetailResponse> listerAvecProduits() {
-        return null;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<CategorieDetailResponse> listerAvecProduitsNaif() {
-        return null;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Page<CategorieDetailResponse> listerAvecProduitsPagine(Pageable pageable){
-        return null;
-    }
-
-    @Override
-    @Transactional
     public MappedCategorieResponse creer(CategorieRequest request) {
-        // ta vérification de doublon existante reste ici, inchangée
         return null;
     }
 
-    @Transactional(readOnly = true)
     @Override
-    public Page<MappedCategorieDetailResponse> listerAvecProduitsPageable(Pageable pageable) {
+    public MappedCategorieResponse modifier(Long id, CategorieRequest request) {
         return null;
+    }
+
+    @Override
+    public MappedCategorieResponse getById(Long id) {
+        return null;
+    }
+
+    @Override
+    public MappedCategorieResponse getByName(String name) {
+        return null;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+
     }
 
     @Override
     public Page<MappedCategorieResponse> getAllPageableCategorieMapped(Pageable pageable) {
-        return null; // À implémenter plus tard
+        return null;
     }
-
 
     @Override
-    public void deleteById(Long id) {
-        if(categorieRepository.existsById(id)){
-            categorieRepository.deleteById(id);
-
-        }
+    public Page<MappedCategorieResponse> getAllPageableSpecCategorie(Pageable pageable, String query, BigDecimal prix) {
+        return null;
     }
-    
+
+    @Override
+    public Page<MappedCategorieDetailResponse> listerAvecProduitsPageable(Pageable pageable) {
+        return null;
+    }
 }

@@ -72,6 +72,7 @@ class CategorieServiceImplTest {
         ArgumentCaptor<Categorie> captor = ArgumentCaptor.forClass(Categorie.class);
         verify(categorieRepository).save(captor.capture());
         assertThat(captor.getValue().getName()).isEqualTo("Boissons");
+        assertThat(reponse.prix()).isEqualTo(1000L);
         assertThat(reponse.id()).isEqualTo(1L);
         assertThat(reponse.name()).isEqualTo("Boissons");
     }
@@ -86,22 +87,6 @@ class CategorieServiceImplTest {
 
         verify(categorieRepository, never()).save(any());
     }
-
-    // ---------- upsert ----------
-
-    @Test
-    @DisplayName("upsert : renvoie l'entité retournée par le repository (celle qui porte l'id)")
-    void upsert_ok() {
-        Categorie aEnregistrer = categorie(null, "Hygiène");
-        when(categorieRepository.save(aEnregistrer)).thenReturn(categorie(7L, "Hygiène"));
-
-        Categorie resultat = service.upsert(aEnregistrer);
-
-        assertThat(resultat.getId()).isEqualTo(7L);
-        assertThat(resultat.getName()).isEqualTo("Hygiène");
-    }
-
-    // ---------- listes paginées ----------
 
     @Test
     @DisplayName("getAllPageableCategorieMapped : chaque catégorie de la page devient un DTO")
@@ -141,13 +126,15 @@ class CategorieServiceImplTest {
 
     // ---------- lectures simples ----------
 
-    @Test
-    @DisplayName("getById : renvoie l'entité quand elle existe")
+   @Test
+    @DisplayName("getById : renvoie un DTO quand la catégorie existe")
     void getById_trouve() {
-        Categorie boissons = categorie(1L, "Boissons");
-        when(categorieRepository.findById(1L)).thenReturn(Optional.of(boissons));
+        when(categorieRepository.findById(1L)).thenReturn(Optional.of(categorie(1L, "Boissons")));
 
-        assertThat(service.getById(1L)).isSameAs(boissons);
+        MappedCategorieResponse reponse = service.getById(1L);
+
+        assertThat(reponse.id()).isEqualTo(1L);
+        assertThat(reponse.name()).isEqualTo("Boissons");
     }
 
     @Test
@@ -161,24 +148,34 @@ class CategorieServiceImplTest {
     }
 
     @Test
-    @DisplayName("getByName : renvoie l'entité quand elle existe, null sinon (comportement actuel)")
-    void getByName() {
-        Categorie boissons = categorie(1L, "Boissons");
-        when(categorieRepository.findByName("Boissons")).thenReturn(Optional.of(boissons));
-        when(categorieRepository.findByName("Inconnue")).thenReturn(Optional.empty());
+    @DisplayName("getByName : renvoie un DTO quand la catégorie existe")
+    void getByName_trouve() {
+        when(categorieRepository.findByName("Boissons")).thenReturn(Optional.of(categorie(1L, "Boissons")));
 
-        assertThat(service.getByName("Boissons")).isSameAs(boissons);
-        assertThat(service.getByName("Inconnue")).isNull();
+        MappedCategorieResponse reponse = service.getByName("Boissons");
+
+        assertThat(reponse.id()).isEqualTo(1L);
+        assertThat(reponse.name()).isEqualTo("Boissons");
     }
 
     @Test
-    @DisplayName("getAllCategorie : renvoie la liste du repository telle quelle")
-    void getAll() {
-        List<Categorie> categories = List.of(categorie(1L, "Boissons"), categorie(2L, "Épicerie"));
-        when(categorieRepository.findAll()).thenReturn(categories);
+    @DisplayName("getByName : catégorie inconnue, ResourceNotFoundException")
+    void getByName_absent() {
+        when(categorieRepository.findByName("Inconnue")).thenReturn(Optional.empty());
 
-        assertThat(service.getAllCategorie()).containsExactlyElementsOf(categories);
+        assertThatThrownBy(() -> service.getByName("Inconnue"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Inconnue");
     }
+
+//    @Test
+//    @DisplayName("getAllCategorie : renvoie la liste du repository telle quelle")
+//    void getAll() {
+//        List<Categorie> categories = List.of(categorie(1L, "Boissons"), categorie(2L, "Épicerie"));
+//        when(categorieRepository.findAll()).thenReturn(categories);
+//
+//        assertThat(service.getAllCategorie()).containsExactlyElementsOf(categories);
+//    }
 
     // ---------- deleteById ----------
 
