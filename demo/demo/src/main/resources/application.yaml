@@ -25,3 +25,22 @@ spring:
 
 server:
   port: 8081
+
+
+# Supervision (semaine 4)
+management:
+  endpoints:
+    web:
+      exposure:
+        # Liste blanche : seuls ces endpoints sont joignables. Jamais env, beans, heapdump...
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true               # active /actuator/health/liveness et /actuator/health/readiness
+        add-additional-paths: true  # ajoute aussi /livez et /readyz sur le port principal
+      show-details: when-authorized # détails visibles seulement par un utilisateur autorisé...
+      roles: ADMIN                  # ...ici, le rôle ADMIN
+  metrics:
+    tags:
+      application: stock-api        # étiquette ajoutée à toutes les métriques (utile avec plusieurs services)

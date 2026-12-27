@@ -29,14 +29,15 @@ import java.util.List;
  * passe et ne fabrique aucun jeton. Keycloak (le fournisseur d'identité) authentifie les personnes et
  * émet les jetons JWT ; cette classe décide ce que l'API en fait :</p>
  * <ul>
- *   <li>quelles URL sont publiques (documentation) et lesquelles exigent un jeton ;</li>
+ *   <li>quelles URL sont publiques (documentation, sondes de santé) et lesquelles exigent un jeton ;</li>
+ *   <li>quelles URL de supervision (Actuator) sont réservées à l'ADMIN ;</li>
  *   <li>comment les rôles du jeton deviennent des autorités Spring (ADMIN, GESTIONNAIRE) ;</li>
  *   <li>comment les refus 401 / 403 sont renvoyés (format ProblemDetail, RFC 9457) ;</li>
  *   <li>quelles origines de navigateur peuvent appeler l'API (CORS).</li>
  * </ul>
  *
- * <p>La validation du jeton (signature, émetteur, expiration) est faite par Spring Boot à partir de la
- * propriété {@code spring.security.oauth2.resourceserver.jwt.issuer-uri} : aucun décodeur n'est écrit ici.</p>
+ * <p>Semaine 4 : Spring Boot protège seul les endpoints Actuator, MAIS seulement s'il n'existe aucune
+ * SecurityFilterChain personnalisée. Comme nous en définissons une, c'est à nous d'écrire les règles Actuator.</p>
  */
 @Configuration
 @EnableWebSecurity
@@ -64,6 +65,12 @@ public class SecurityConfig {
                 // Aucune session HTTP : chaque requête doit porter son jeton.
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Sondes de santé : publiques, car l'orchestrateur (Docker, Kubernetes) les appelle sans jeton.
+                        // Les anonymes ne voient AUCUN détail (voir management.endpoint.health.show-details).
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/livez", "/readyz").permitAll()
+                        // Tous les autres endpoints Actuator (metrics, prometheus, info...) : réservés à l'ADMIN.
+                        // En production, on les place plutôt sur un port de gestion privé (voir NOTE.md).
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
                         // Documentation OpenAPI / Swagger : publique.
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // Filet de sécurité : tout /api/** exige au moins un rôle connu. Les règles fines sont dans @PreAuthorize.
@@ -110,7 +117,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(origins);                                                          // jamais "*" en pratique
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));                         // en-têtes que le navigateur peut envoyer
-        config.setExposedHeaders(List.of("Location"));                                              // en-têtes lisibles par le code JavaScript
+        config.setExposedHeaders(List.of("Location", "X-Request-Id"));                              // en-têtes lisibles par le code JavaScript
         config.setAllowCredentials(false);                                                          // le jeton voyage dans l'en-tête, pas dans un cookie
         config.setMaxAge(Duration.ofHours(1));                                                      // durée de mise en cache du pré-vol par le navigateur
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

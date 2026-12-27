@@ -3,6 +3,7 @@ package com.stockapp.demo.service;
 import com.stockapp.demo.exception.InvalidRequestException;
 import com.stockapp.demo.exception.ResourceNotFoundException;
 import com.stockapp.demo.model.StockEntrepot;
+import com.stockapp.demo.observability.StockMetrics;
 import com.stockapp.demo.repository.StockEntrepotRepository;
 import com.stockapp.demo.service.interfaces.StockService;
 import org.springframework.stereotype.Service;
@@ -13,8 +14,11 @@ public class StockServiceImpl implements StockService {
 
     private final StockEntrepotRepository stockRepository;
 
-    public StockServiceImpl(StockEntrepotRepository stockRepository) {
+    private final StockMetrics metrics;
+
+    public StockServiceImpl(StockEntrepotRepository stockRepository, StockMetrics metrics) {
         this.stockRepository = stockRepository;
+        this.metrics = metrics;
     }
 
     @Override
@@ -30,6 +34,7 @@ public class StockServiceImpl implements StockService {
                 .orElseThrow(() -> new ResourceNotFoundException("Stock destination", destinationId));
 
         if (source.getQuantity() < quantity) {
+            metrics.transfertEchoue();
             throw new InvalidRequestException("Stock insuffisant : " + source.getQuantity()
                     + " disponible(s), " + quantity + " demandé(s)");
         }
@@ -42,5 +47,6 @@ public class StockServiceImpl implements StockService {
 
         destination.setQuantity(destination.getQuantity() + quantity);
         stockRepository.save(destination);
+        metrics.transfertReussi();
     }
 }

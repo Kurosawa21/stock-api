@@ -8,6 +8,9 @@ app:
 logging:
   level:
     com.stockapp: WARN
+  structured: # Logs en JSON structuré en production (format ECS, lisible par les outils de journalisation)
+    format:
+      console: ecs
 
 spring:
 #  jpa:

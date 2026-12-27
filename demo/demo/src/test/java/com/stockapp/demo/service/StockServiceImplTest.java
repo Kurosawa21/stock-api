@@ -3,6 +3,7 @@ package com.stockapp.demo.service;
 import com.stockapp.demo.exception.InvalidRequestException;
 import com.stockapp.demo.exception.ResourceNotFoundException;
 import com.stockapp.demo.model.StockEntrepot;
+import com.stockapp.demo.observability.StockMetrics;
 import com.stockapp.demo.repository.StockEntrepotRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +30,8 @@ class StockServiceImplTest {
 
     @Mock
     private StockEntrepotRepository stockRepository;
+
+    @Mock private StockMetrics metrics;
 
     @InjectMocks
     private StockServiceImpl service;
