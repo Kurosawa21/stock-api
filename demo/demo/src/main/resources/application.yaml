@@ -12,7 +12,9 @@ spring:
                 #validate :	compare entités et tables, refuse de démarrer si elles ne correspondent pas	notre choix
                 #update :	modifie les tables pour les faire correspondre	à éviter (modifications imprévisibles)
                 #create , create-drop :	efface et recrée tout	tests jetables uniquement
-      default_batch_fetch_size: 50
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50 #attenuer le problème « N+1 »
     show-sql: true
   profiles:
     active: dev
@@ -27,7 +29,7 @@ server:
   port: 8081
 
 
-# Supervision (semaine 4)
+# Supervision
 management:
   endpoints:
     web:
@@ -44,3 +46,25 @@ management:
   metrics:
     tags:
       application: stock-api        # étiquette ajoutée à toutes les métriques (utile avec plusieurs services)
+
+
+# Appels sortants
+app:
+  clients:
+    taux-change:
+      base-url: https://api.frankfurter.dev
+      connect-timeout: 2s   # (Duration) délai pour établir la connexion
+      read-timeout: 3s      # (Duration) délai pour recevoir la réponse
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      tauxChange: # nom utilisé par @CircuitBreaker
+        sliding-window-type: COUNT_BASED              # la fenêtre compte les derniers appels
+        sliding-window-size: 5                        # les 5 derniers appels
+        minimum-number-of-calls: 3                    # pas de décision avant 3 appels
+        failure-rate-threshold: 50                    # ouvre si au moins 50 % d'échecs
+        wait-duration-in-open-state: 10s              # reste ouvert 10 s avant d'essayer à nouveau
+        permitted-number-of-calls-in-half-open-state: 2
+        ignore-exceptions: # une saisie invalide n'est pas une panne
+          - com.stockapp.demo.devise.exception.DeviseInvalideException
